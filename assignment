@@ -1,0 +1,92 @@
+#pragma once
+#include <string>
+
+using namespace std;
+
+const int MAX_SIZE = 100;
+
+class Stack
+{
+private:
+    char items[MAX_SIZE];
+    int top;
+
+public:
+    Stack();
+
+    bool isEmpty();
+    bool isFull();
+
+    void push(char value);
+    void pop(char &value);
+    void peek(char &value);
+};
+
+bool isOperand(char ch);
+int precedence(char op);
+
+string infixToPostfix(string infix);
+int postfixEvaluation(string postfix);
+#include <iostream>
+#include "Stack.h"
+
+using namespace std;
+
+int main()
+{
+    string infix = "(A + B) * (C - D) + E";
+
+    cout << "Infix Expression:\n";
+    cout << infix << endl;
+
+    string postfix = infixToPostfix(infix);
+
+    cout << "\nPostfix Expression:\n";
+    cout << postfix << endl;
+
+
+    string postfixExpr = "5 2 3 * + 9 -";
+
+    cout << "\nPostfix Expression for Evaluation:\n";
+    cout << postfixExpr << endl;
+
+    int result = postfixEvaluation(postfixExpr);
+
+    cout << "\nEvaluation Result:\n";
+    cout << result << endl;
+
+    return 0;
+}
+int postfixEvaluation(string postfix)
+{
+    int stack[MAX_SIZE];
+    int top = -1;
+
+    for (int i = 0; i < postfix.length(); i++)
+    {
+        char ch = postfix[i];
+
+        if (ch == ' ')
+            continue;
+
+        if (ch >= '0' && ch <= '9')
+        {
+            stack[++top] = ch - '0';
+        }
+        else
+        {
+            int operand2 = stack[top--];
+            int operand1 = stack[top--];
+            int result = 0;
+
+            if (ch == '+') result = operand1 + operand2;
+            else if (ch == '-') result = operand1 - operand2;
+            else if (ch == '*') result = operand1 * operand2;
+            else if (ch == '/') result = operand1 / operand2;
+
+            stack[++top] = result;
+        }
+    }
+
+    return stack[top];
+}
